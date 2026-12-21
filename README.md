@@ -1,6 +1,6 @@
 # Trunk Recorder with SoapySDRPlay3
 
-These are images of [robotastic/trunk-recorder](https://github.com/robotastic/trunk-recorder) builds with the [pothosware/SoapySDRPlay3](https://github.com/pothosware/SoapySDRPlay3) library installed along with the [SDRPlay API v3.07](https://www.sdrplay.com/api/).
+These are images of [robotastic/trunk-recorder](https://github.com/robotastic/trunk-recorder) builds with the [pothosware/SoapySDRPlay3](https://github.com/pothosware/SoapySDRPlay3) library installed along with the SDRPlay API v3.07. The Docker build copies the unchanged vendor files and license from the digest-pinned v4.7.1 image because the original installers are no longer hosted.
 
 ## Images
 

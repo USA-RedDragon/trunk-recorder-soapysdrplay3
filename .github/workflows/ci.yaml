@@ -6,6 +6,8 @@ on:
     branches: ['main']
     tags: ['v*']
 
+permissions: {}
+
 concurrency:
   group: '${{ github.workflow }} @ ${{ github.ref }}'
   cancel-in-progress: true
@@ -20,9 +22,9 @@ jobs:
       contents: read
       packages: write
       security-events: write
-    uses: USA-RedDragon/reusable-actions/.github/workflows/docker-ci.yaml@v1.3.1
+    uses: USA-RedDragon/reusable-actions/.github/workflows/docker-ci.yaml@fef388433a53bf1b66ba5f578496e5acd431bac5 # v2.0.42
     with:
-      push: ${{ github.event_name != 'pull_request' }}
+      push: ${{ github.event_name != 'pull_request' && 'true' || 'false' }}
       security-category: base
 
   vars:
@@ -38,9 +40,9 @@ jobs:
       contents: read
       packages: write
       security-events: write
-    uses: USA-RedDragon/reusable-actions/.github/workflows/docker-ci.yaml@v1.3.1
+    uses: USA-RedDragon/reusable-actions/.github/workflows/docker-ci.yaml@fef388433a53bf1b66ba5f578496e5acd431bac5 # v2.0.42
     with:
-      push: ${{ github.event_name != 'pull_request' }}
+      push: ${{ github.event_name != 'pull_request' && 'true' || 'false' }}
       image-name: ${{ github.repository }}-prometheus
       build-args: |
         BASE_IMAGE=ghcr.io/usa-reddragon/trunk-recorder-prometheus:${{ needs.vars.outputs.base_image_tag }}

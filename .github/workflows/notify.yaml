@@ -2,7 +2,7 @@ name: Notify
 
 on:
   discussion:
-    types: [created, reopened]
+    types: [created]
   issues:
     types: [opened, reopened]
 

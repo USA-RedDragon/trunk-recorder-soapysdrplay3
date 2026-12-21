@@ -1,67 +1,23 @@
 ARG BASE_IMAGE=ghcr.io/robotastic/trunk-recorder:edge@sha256:d0299591441159e4c3844668975821a76aa7295340c0bb3b10d0945d67240bb7
+
+# SDRplay no longer serves the 3.07 installers. Reuse only the unmodified
+# vendor payload and its redistribution license from our published release.
+FROM ghcr.io/usa-reddragon/trunk-recorder-soapysdrplay3-prometheus:v4.7.1@sha256:2ea0ecd2cdb09a411b2473fc0465db5ebc12574c7df44eb3288a0ea6aded0e38 AS sdrplay-sdk
+
 FROM ${BASE_IMAGE}
 
-ARG TARGETPLATFORM
 ARG TARGETARCH
 
-# https://www.sdrplay.com/software/SDRplay_RSP_API-ARM32-3.07.2.run ./armv7l
-# https://www.sdrplay.com/software/SDRplay_RSP_API-ARM64-3.07.1.run ./aarch64
-# https://www.sdrplay.com/software/SDRplay_RSP_API-Linux-3.07.1.run ./x86_64
+# The upstream runtime images bundle these for container builds, not recording.
+RUN apt-get purge -y docker.io containerd runc
 
-RUN PLATFORM=$(echo ${TARGETPLATFORM} | awk -F/ '{print $1}') && \
-    case ${PLATFORM} in \
-        linux) \
-            echo "Building for linux" \
-            ;; \
-        *) \
-            echo "Unknown platform: ${PLATFORM}" \
-            exit 1 \
-            ;; \
-    esac && \
-    DOCKER_ARCH=$(echo ${TARGETPLATFORM} | awk -F/ '{print $2}') && \
-    case ${DOCKER_ARCH} in \
-        amd64) \
-            _sdrplay_arch_version="Linux-3.07.1" \
-            _sdrplay_arch="x86_64" \
-            ;; \
-        arm64) \
-            _sdrplay_arch_version="ARM64-3.07.1" \
-            _sdrplay_arch="aarch64" \
-            ;; \
-        arm) \
-            _sdrplay_arch_version="ARM32-3.07.2" \
-            _sdrplay_arch="armv7l" \
-            ;; \
-        *) \
-            echo "Unknown docker arch: ${DOCKER_ARCH}" \
-            exit 1 \
-            ;; \
-    esac && \
-    curl -fSsL https://www.sdrplay.com/software/SDRplay_RSP_API-${_sdrplay_arch_version}.run -o /tmp/sdrplay.run && \
-    mkdir -p /tmp/sdrplay && \
-    cd /tmp/sdrplay && \
-    chmod a+x /tmp/sdrplay.run && \
-    /tmp/sdrplay.run --tar xf && \
-    _apivers=$(sed -n 's/^\(export \)\{0,1\}VERS="\(.*\)"/\2/p' install_lib.sh) && \
-    install -D -m644 sdrplay_license.txt /usr/share/licenses/libsdrplay/LICENSE && \
-    install -D -m644 "${_sdrplay_arch}/libsdrplay_api.so.${_apivers}" "/usr/lib/libsdrplay_api.so.${_apivers}" && \
-    install -D -m755 "${_sdrplay_arch}/sdrplay_apiService" /usr/bin/sdrplay_apiService && \
-    install -D -m644 inc/sdrplay_api.h "/usr/include/sdrplay_api.h" && \
-    install -D -m644 inc/sdrplay_api_callback.h "/usr/include/sdrplay_api_callback.h" && \
-    install -D -m644 inc/sdrplay_api_control.h "/usr/include/sdrplay_api_control.h" && \
-    install -D -m644 inc/sdrplay_api_dev.h "/usr/include/sdrplay_api_dev.h" && \
-    install -D -m644 inc/sdrplay_api_rsp1a.h "/usr/include/sdrplay_api_rsp1a.h" && \
-    install -D -m644 inc/sdrplay_api_rsp2.h "/usr/include/sdrplay_api_rsp2.h" && \
-    install -D -m644 inc/sdrplay_api_rspDuo.h "/usr/include/sdrplay_api_rspDuo.h" && \
-    install -D -m644 inc/sdrplay_api_rspDx.h "/usr/include/sdrplay_api_rspDx.h" && \
-    install -D -m644 inc/sdrplay_api_rx_channel.h "/usr/include/sdrplay_api_rx_channel.h" && \
-    install -D -m644 inc/sdrplay_api_tuner.h "/usr/include/sdrplay_api_tuner.h" && \
-    install -D -m644 66-mirics.rules "/etc/udev/rules.d/66-mirics.rules" && \
-    cd /usr/lib && \
-    ln -s "libsdrplay_api.so.${_apivers}" libsdrplay_api.so.2 && \
-    ln -s "libsdrplay_api.so.${_apivers}" libsdrplay_api.so && \
-    cd - && \
-    rm -rf /tmp/sdrplay.run /tmp/sdrplay
+COPY --from=sdrplay-sdk /usr/share/licenses/libsdrplay/LICENSE /usr/share/licenses/libsdrplay/LICENSE
+COPY --from=sdrplay-sdk /etc/udev/rules.d/66-mirics.rules /etc/udev/rules.d/66-mirics.rules
+COPY --from=sdrplay-sdk /usr/bin/sdrplay_apiService /usr/bin/sdrplay_apiService
+COPY --from=sdrplay-sdk /usr/include/sdrplay_api*.h /usr/include/
+COPY --from=sdrplay-sdk /usr/lib/libsdrplay_api.so.3.07 /usr/lib/
+RUN ln -s libsdrplay_api.so.3.07 /usr/lib/libsdrplay_api.so.2 && \
+    ln -s libsdrplay_api.so.3.07 /usr/lib/libsdrplay_api.so
 
 # renovate: datasource=github-tags depName=pothosware/SoapySDRPlay3
 ARG SOAPYSDRPLAY3_VERSION=soapy-sdrplay3-0.4.2

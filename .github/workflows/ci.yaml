@@ -22,7 +22,7 @@ jobs:
       contents: read
       packages: write
       security-events: write
-    uses: USA-RedDragon/reusable-actions/.github/workflows/docker-ci.yaml@fef388433a53bf1b66ba5f578496e5acd431bac5 # v2.0.42
+    uses: USA-RedDragon/reusable-actions/.github/workflows/docker-ci.yaml@194fb4a7e0de774f70035934b3bd1a9c222df4ad # v2.0.44
     with:
       push: ${{ github.event_name != 'pull_request' && 'true' || 'false' }}
       security-category: base
@@ -40,7 +40,7 @@ jobs:
       contents: read
       packages: write
       security-events: write
-    uses: USA-RedDragon/reusable-actions/.github/workflows/docker-ci.yaml@fef388433a53bf1b66ba5f578496e5acd431bac5 # v2.0.42
+    uses: USA-RedDragon/reusable-actions/.github/workflows/docker-ci.yaml@194fb4a7e0de774f70035934b3bd1a9c222df4ad # v2.0.44
     with:
       push: ${{ github.event_name != 'pull_request' && 'true' || 'false' }}
       image-name: ${{ github.repository }}-prometheus
